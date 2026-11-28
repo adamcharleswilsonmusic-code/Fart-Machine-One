@@ -4,6 +4,8 @@ This turns Fart Machine One on the M-VAVE FM-1 into a standalone **open Wi-Fi ho
 
 No home router, no Wi-Fi setup commands, no app, and no WebMIDI required—just turn on the FM-1, join the **`FartMachineOne`** Wi-Fi network from any phone, tablet, or laptop, and open **`http://192.168.1.1`**.
 
+![Fart Machine One Wi-Fi Web UI](docs/images/wifi-web-ui.png)
+
 ## What You Can Control From the Browser
 
 - **10 Sound Pads** (`TOOT`, `TRUMP`, `PFFT`, `RASPBERRY`, `WIND`, `FLATULENCE`, `BOTTOM BURP`, `AIR BISCUIT`, `RIPPER`, `SBD`) — tap to play immediately (and animate the cartoon on the FM-1 screen).
