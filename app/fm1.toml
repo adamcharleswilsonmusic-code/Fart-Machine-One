@@ -1,0 +1,20 @@
+# Fart Machine One Wi-Fi build settings (base/tools/build.py)
+name = "FMO_WIFI"
+id_prefix = "FM-1_70"
+usb_manufacturer = "Fart Machine One"
+usb_product = "FMO WiFi FM-1"
+o2 = ["omni.c"]
+wifi = true
+usb_audio_in = false
+usb_audio_out = false
+net = ["net.c"]
+words = "words.tsv"
+app_end = 0xCE000
+app_clear_end = 0xDA000
+
+tagline = "Fart Machine One with Wi-Fi browser remote control"
+repo = "https://github.com/TBallS/Fart-Machine-One-wifi"
+licence = "GPL-3.0-only"
+author = "TBallS"
+description = "Fart Machine One for the M-VAVE FM-1 with Wi-Fi enabled and a built-in HTTP web server so you can play sounds, edit the 16-step sequencer, and tweak effects from any browser."
+tags = ["sampler", "sequencer", "utility"]

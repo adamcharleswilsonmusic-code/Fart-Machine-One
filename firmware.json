@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "fmo_wifi",
+  "name": "Fart Machine One",
+  "author": "TBallS",
+  "license": "GPL-3.0-only",
+  "tagline": "Fart Machine One with Wi-Fi browser remote control",
+  "description": "Fart Machine One for the M-VAVE FM-1 with Wi-Fi enabled and a built-in HTTP web server so you can play sounds, edit the 16-step sequencer, and tweak effects from any browser.",
+  "tags": ["sampler", "sequencer", "utility"],
+  "source": "https://github.com/TBallS/Fart-Machine-One-wifi",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["wifi", "screen-reader"]
+  }
+}
