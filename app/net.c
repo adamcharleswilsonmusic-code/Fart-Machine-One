@@ -10,6 +10,9 @@
 #include "web_ui.h"
 
 extern int wifi_enter_ap_mode(char *ap_ssid, char *ap_pwd);
+extern int wifi_is_on(void);
+extern void os_time_dly(int ticks);
+const char wifi_ap_scan_support = 0;
 
 static volatile int http_running, ap_active;
 static volatile uint32_t http_hits;
@@ -105,8 +108,8 @@ static void send_response(int s, const char *ctype, const char *body, size_t ble
 
 static void handle_client(int c)
 {
-    static char req[512];
-    static char body[384];
+    char req[512];
+    char body[384];
     int n, ms = 1500;
     char *path, *sp, *q;
     setsockopt(c, SOL_SOCKET, SO_RCVTIMEO, &ms, sizeof ms);
@@ -213,27 +216,33 @@ static void handle_client(int c)
     }
 }
 
+void net_ap_lan_init(void)
+{
+    struct lan_setting lan = {
+        .WIRELESS_IP_ADDR0 = 192, .WIRELESS_IP_ADDR1 = 168,
+        .WIRELESS_IP_ADDR2 = 1,   .WIRELESS_IP_ADDR3 = 1,
+        .WIRELESS_NETMASK0 = 255, .WIRELESS_NETMASK1 = 255,
+        .WIRELESS_NETMASK2 = 255, .WIRELESS_NETMASK3 = 0,
+        .WIRELESS_GATEWAY0 = 192, .WIRELESS_GATEWAY1 = 168,
+        .WIRELESS_GATEWAY2 = 1,   .WIRELESS_GATEWAY3 = 1,
+        .SERVER_IPADDR1 = 192,    .SERVER_IPADDR2 = 168,
+        .SERVER_IPADDR3 = 1,      .SERVER_IPADDR4 = 1,
+        .CLIENT_IPADDR1 = 192,    .CLIENT_IPADDR2 = 168,
+        .CLIENT_IPADDR3 = 1,      .CLIENT_IPADDR4 = 2,
+        .SUB_NET_MASK1 = 255,     .SUB_NET_MASK2 = 255,
+        .SUB_NET_MASK3 = 255,     .SUB_NET_MASK4 = 0,
+    };
+    net_set_lan_info(&lan);
+}
+
 static void ap_and_http_task(void *arg)
 {
     int srv, opt = 1;
     struct sockaddr_in a;
     if (arg) {
-        struct lan_setting lan = {
-            .WIRELESS_IP_ADDR0 = 192, .WIRELESS_IP_ADDR1 = 168,
-            .WIRELESS_IP_ADDR2 = 1,   .WIRELESS_IP_ADDR3 = 1,
-            .WIRELESS_NETMASK0 = 255, .WIRELESS_NETMASK1 = 255,
-            .WIRELESS_NETMASK2 = 255, .WIRELESS_NETMASK3 = 0,
-            .WIRELESS_GATEWAY0 = 192, .WIRELESS_GATEWAY1 = 168,
-            .WIRELESS_GATEWAY2 = 1,   .WIRELESS_GATEWAY3 = 1,
-            .SERVER_IPADDR1 = 192,    .SERVER_IPADDR2 = 168,
-            .SERVER_IPADDR3 = 1,      .SERVER_IPADDR4 = 1,
-            .CLIENT_IPADDR1 = 192,    .CLIENT_IPADDR2 = 168,
-            .CLIENT_IPADDR3 = 1,      .CLIENT_IPADDR4 = 2,
-            .SUB_NET_MASK1 = 255,     .SUB_NET_MASK2 = 255,
-            .SUB_NET_MASK3 = 255,     .SUB_NET_MASK4 = 0,
-        };
-        net_set_lan_info(&lan);
+        net_ap_lan_init();
         wifi_enter_ap_mode(ap_ssid_buf, "");
+        os_time_dly(10);
         ap_active = 1;
     }
     srv = socket(AF_INET, SOCK_STREAM, 0);
@@ -283,6 +292,7 @@ int net_http_start(void)
 {
     if (http_running)
         return 0;
+    ap_active = 1;
     http_running = 1;
     if (plat_net_task(ap_and_http_task, 0, "fmo_http") != 0) {
         http_running = 0;

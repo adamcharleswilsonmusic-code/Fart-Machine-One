@@ -419,21 +419,11 @@ void app_frame(void)
     app_input_only();
     now = plat_ms();
 
-    /* Auto-start open Wi-Fi hotspot (FartMachineOne @ 192.168.1.1) once radio is ready */
-    if (!ui.http_started) {
-        int st = plat_wifi_state();
-        if (st == WIFI_CONNECTED && plat_wifi_ip()) {
-            if (net_http_start() == 0) {
-                char ipb[20];
-                ui.http_started = 1;
-                fmt_ip(plat_wifi_ip(), ipb);
-                app_say("WEB REMOTE READY", ipb);
-            }
-        } else if (st == WIFI_ON || st == WIFI_FAILED) {
-            if (net_ap_start("FartMachineOne") == 0) {
-                ui.http_started = 1;
-                app_say("WIFI: FartMachineOne", "http://192.168.1.1");
-            }
+    /* Start HTTP server once AP_MODE (FartMachineOne @ 192.168.1.1) is up */
+    if (!ui.http_started && plat_wifi_state() == WIFI_ON) {
+        if (net_http_start() == 0) {
+            ui.http_started = 1;
+            app_say("WIFI: FartMachineOne", "http://192.168.1.1");
         }
     }
 

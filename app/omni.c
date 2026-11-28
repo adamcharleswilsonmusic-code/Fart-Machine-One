@@ -23,7 +23,7 @@ const char *om_sample_name(int k) { return k >= 0 && k < FMO_KEYS ? fmo_samples[
 int om_placeholder(void) { return FMO_PLACEHOLDER; }
 volatile uint32_t om_active_keys, om_triggers, om_dropped;
 
-#define QN 128u
+#define QN 32u
 #define BARRIER() __asm__ volatile("" ::: "memory")
 typedef struct { int type, a, b, c; } command_t;
 static command_t queue[QN];
@@ -46,7 +46,7 @@ volatile uint32_t om_seq_mask[FMO_STEPS], om_seq_ticks, om_seq_hit_dropped;
 static uint32_t seq_phase, seq_skip[FMO_STEPS];
 static volatile uint32_t seq_epoch;
 static uint8_t seq_velocity[FMO_STEPS][FMO_KEYS];
-#define HIT_Q 64u
+#define HIT_Q 16u
 static struct { int key; uint32_t epoch; } seq_hits[HIT_Q];
 static volatile uint32_t hit_w, hit_r;
 
