@@ -5,11 +5,15 @@
 #include <stddef.h>
 #include <string.h>
 #include "lwip/sockets.h"
+#include "lwip.h"
 #include "app.h"
 #include "web_ui.h"
 
-static volatile int http_running;
+extern int wifi_enter_ap_mode(char *ap_ssid, char *ap_pwd);
+
+static volatile int http_running, ap_active;
 static volatile uint32_t http_hits;
+static char ap_ssid_buf[33];
 
 static char *put_str(char *d, const char *s)
 {
@@ -209,11 +213,29 @@ static void handle_client(int c)
     }
 }
 
-static void http_server_task(void *arg)
+static void ap_and_http_task(void *arg)
 {
     int srv, opt = 1;
     struct sockaddr_in a;
-    (void)arg;
+    if (arg) {
+        struct lan_setting lan = {
+            .WIRELESS_IP_ADDR0 = 192, .WIRELESS_IP_ADDR1 = 168,
+            .WIRELESS_IP_ADDR2 = 1,   .WIRELESS_IP_ADDR3 = 1,
+            .WIRELESS_NETMASK0 = 255, .WIRELESS_NETMASK1 = 255,
+            .WIRELESS_NETMASK2 = 255, .WIRELESS_NETMASK3 = 0,
+            .WIRELESS_GATEWAY0 = 192, .WIRELESS_GATEWAY1 = 168,
+            .WIRELESS_GATEWAY2 = 1,   .WIRELESS_GATEWAY3 = 1,
+            .SERVER_IPADDR1 = 192,    .SERVER_IPADDR2 = 168,
+            .SERVER_IPADDR3 = 1,      .SERVER_IPADDR4 = 1,
+            .CLIENT_IPADDR1 = 192,    .CLIENT_IPADDR2 = 168,
+            .CLIENT_IPADDR3 = 1,      .CLIENT_IPADDR4 = 2,
+            .SUB_NET_MASK1 = 255,     .SUB_NET_MASK2 = 255,
+            .SUB_NET_MASK3 = 255,     .SUB_NET_MASK4 = 0,
+        };
+        net_set_lan_info(&lan);
+        wifi_enter_ap_mode(ap_ssid_buf, "");
+        ap_active = 1;
+    }
     srv = socket(AF_INET, SOCK_STREAM, 0);
     if (srv < 0) {
         http_running = 0;
@@ -241,17 +263,34 @@ static void http_server_task(void *arg)
     }
 }
 
-int net_http_start(void)
+int net_ap_start(const char *ssid)
 {
+    unsigned i;
     if (http_running)
         return 0;
+    for (i = 0; i + 1u < sizeof ap_ssid_buf && ssid && ssid[i]; i++)
+        ap_ssid_buf[i] = ssid[i];
+    ap_ssid_buf[i] = 0;
     http_running = 1;
-    if (plat_net_task(http_server_task, 0, "fmo_http") != 0) {
+    if (plat_net_task(ap_and_http_task, (void *)1, "fmo_http") != 0) {
         http_running = 0;
         return -1;
     }
     return 0;
 }
 
+int net_http_start(void)
+{
+    if (http_running)
+        return 0;
+    http_running = 1;
+    if (plat_net_task(ap_and_http_task, 0, "fmo_http") != 0) {
+        http_running = 0;
+        return -1;
+    }
+    return 0;
+}
+
+int net_ap_active(void) { return ap_active; }
 int net_http_running(void) { return http_running; }
 uint32_t net_http_hits(void) { return http_hits; }

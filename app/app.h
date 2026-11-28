@@ -45,7 +45,9 @@ extern fmo_state_t fmo_state;
 void web_cmd_push(uint8_t type, int16_t a, int16_t b, int16_t c);
 int web_cmd_pop(uint8_t *type, int16_t *a, int16_t *b, int16_t *c);
 
-/* net.c (built apart with lwIP headers): embedded HTTP server on port 80 */
+/* net.c (built apart with lwIP headers): open Wi-Fi AP + embedded HTTP server on port 80 */
+int net_ap_start(const char *ssid);
+int net_ap_active(void);
 int net_http_start(void);
 int net_http_running(void);
 uint32_t net_http_hits(void);

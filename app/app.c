@@ -246,12 +246,14 @@ void app_input_only(void)
     }
     if (pressed & (1u << B_SEL)) {
         uint32_t ip = plat_wifi_ip();
-        if (ip) {
+        if (net_ap_active()) {
+            app_say("WIFI: FartMachineOne", "http://192.168.1.1");
+        } else if (ip) {
             char ipb[20];
             fmt_ip(ip, ipb);
             app_say("OPEN IN BROWSER", ipb);
         } else {
-            app_say("WIFI NOT JOINED", "USE USB WIFI JOIN");
+            app_say("WIFI STARTING...", "WAIT A MOMENT");
         }
     }
 
@@ -301,7 +303,9 @@ static void draw_header(void)
     char info[24];
     cv_begin(240, 30, FMO_INK);
     cv_text(8, 7, &FONT_B, "FMO", FMO_PAPER);
-    if (ip) {
+    if (net_ap_active()) {
+        cv_text(232 - text_w(&FONT_XS, "AP 192.168.1.1"), 9, &FONT_XS, "AP 192.168.1.1", RGB(140, 230, 175));
+    } else if (ip) {
         fmt_ip(ip, info);
         cv_text(232 - text_w(&FONT_XS, info), 9, &FONT_XS, info, RGB(140, 230, 175));
     } else {
@@ -415,13 +419,21 @@ void app_frame(void)
     app_input_only();
     now = plat_ms();
 
-    /* Start the HTTP server once Wi-Fi gets an IP address */
-    if (!ui.http_started && plat_wifi_state() == WIFI_CONNECTED && plat_wifi_ip()) {
-        if (net_http_start() == 0) {
-            char ipb[20];
-            ui.http_started = 1;
-            fmt_ip(plat_wifi_ip(), ipb);
-            app_say("WEB REMOTE READY", ipb);
+    /* Auto-start open Wi-Fi hotspot (FartMachineOne @ 192.168.1.1) once radio is ready */
+    if (!ui.http_started) {
+        int st = plat_wifi_state();
+        if (st == WIFI_CONNECTED && plat_wifi_ip()) {
+            if (net_http_start() == 0) {
+                char ipb[20];
+                ui.http_started = 1;
+                fmt_ip(plat_wifi_ip(), ipb);
+                app_say("WEB REMOTE READY", ipb);
+            }
+        } else if (st == WIFI_ON || st == WIFI_FAILED) {
+            if (net_ap_start("FartMachineOne") == 0) {
+                ui.http_started = 1;
+                app_say("WIFI: FartMachineOne", "http://192.168.1.1");
+            }
         }
     }
 
@@ -442,7 +454,7 @@ void app_frame(void)
             ui.status_dirty = 1;
         }
     }
-    wsig = ((uint32_t)plat_wifi_state() << 28) ^ plat_wifi_ip();
+    wsig = ((uint32_t)plat_wifi_state() << 28) ^ ((uint32_t)net_ap_active() << 24) ^ plat_wifi_ip();
     if (wsig != ui.wifi_sig) {
         ui.wifi_sig = wsig;
         ui.header_dirty = 1;
@@ -465,6 +477,8 @@ void app_frame(void)
 }
 
 #ifdef PLAT_HOST
+int net_ap_start(const char *ssid) { (void)ssid; return 0; }
+int net_ap_active(void) { return 0; }
 int net_http_start(void) { return 0; }
 int net_http_running(void) { return 0; }
 uint32_t net_http_hits(void) { return 0; }

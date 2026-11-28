@@ -1,12 +1,12 @@
-# Fart Machine One Wi-Fi (Browser Remote)
+# Fart Machine One Wi-Fi (Open Hotspot + Browser Remote)
 
-This adds **2.4 GHz Wi-Fi** and an **embedded HTTP web server** (port 80) to Fart Machine One on the M-VAVE FM-1, built on [`fm1-base`](https://github.com/charlesvestal/fm1-base).
+This turns Fart Machine One on the M-VAVE FM-1 into a standalone **open Wi-Fi hotspot** (`FartMachineOne`, no password) with a built-in **HTTP web server** at `http://192.168.1.1`.
 
-Once connected to your Wi-Fi network, the FM-1 displays its IP address on the top bar (e.g. `192.168.1.42`). Open `http://<IP>` in any phone, tablet, or laptop browser to control the synth wirelessly—no app, no cables, no WebMIDI required.
+No home router, no Wi-Fi setup commands, no app, and no WebMIDI required—just turn on the FM-1, join the **`FartMachineOne`** Wi-Fi network from any phone, tablet, or laptop, and open **`http://192.168.1.1`**.
 
 ## What You Can Control From the Browser
 
-- **10 Sound Pads** (`TOOT`, `TRUMP`, `PFFT`, `RASPBERRY`, `WIND`, `FLATULENCE`, `BOTTOM BURP`, `AIR BISCUIT`, `RIPPER`, `SBD`) — tap to trigger immediately (and animate the cartoon on the FM-1 screen).
+- **10 Sound Pads** (`TOOT`, `TRUMP`, `PFFT`, `RASPBERRY`, `WIND`, `FLATULENCE`, `BOTTOM BURP`, `AIR BISCUIT`, `RIPPER`, `SBD`) — tap to play immediately (and animate the cartoon on the FM-1 screen).
 - **Transport**: `PLAY / STOP`, `REC`, `CLEAR`, plus **`RANDOM BEAT`** to generate an instant bouncy fart groove.
 - **16-Step Sequencer Grid**: tap squares to toggle sounds on any step, with live playhead tracking.
 - **Effects & Tempo**: sliders for Tempo (40–240 BPM), Reverb, Delay, Delay Time, and Repeats, synced live with the physical FM-1 knobs.
@@ -14,36 +14,20 @@ Once connected to your Wi-Fi network, the FM-1 displays its IP address on the to
 ## Extra Hardware Controls
 
 - **`HOME`**: toggle Wi-Fi on / off.
-- **`SEL`**: show the current Wi-Fi IP address banner on screen.
+- **`SEL`**: show the Wi-Fi name and URL (`FartMachineOne` / `http://192.168.1.1`) on screen.
 
-## Build From Source
+## Flash & Connect (Windows / macOS / Linux)
 
-Requires Python 3 + Pillow, the JieLi `pi32v2` toolchain, and JieLi's AC79 SDK (see [BUILDING.md](BUILDING.md)):
+> **Note:** Back up your FM-1 first with [M-Flasher](https://github.com/jvitkauskas/m-flasher) (and consider installing `m-bootloader`) before flashing custom firmware.
 
-```sh
-git submodule update --init --recursive
-sh tools/get_toolchain.sh "$PWD/tooling/jieli"
-git clone --branch AC79NN_SDK_V1.2.1_2023-12-13 --depth 1 https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK tooling/ac79-sdk
-./build_wifi.sh
-```
-
-Output firmware package: `app/build/fmo_wifi.fwsc` (identity `FM-1_7000`).
-
-> **Note:** Make a full backup of your FM-1 with [M-Flasher](https://github.com/jvitkauskas/m-flasher) (and consider installing `m-bootloader`) before flashing custom firmware.
-
-## Flash & Connect to Wi-Fi
-
-1. **Install the firmware** over USB-C:
+1. Download **`fmo_wifi-firmware`** from the latest successful run in this repository's **Actions** tab and unzip `fmo_wifi.fwsc`.
+2. Flash over USB-C:
    ```sh
-   python3 base/tools/fm1_install.py app/build/fmo_wifi.fwsc
+   python3 base/tools/fm1_install.py path/to/fmo_wifi.fwsc
    ```
-2. **Join your 2.4 GHz Wi-Fi network** (saved in flash across reboots):
-   ```sh
-   python3 base/tools/fm1_remote.py wifi join "YOUR_WIFI_SSID" "YOUR_WIFI_PASSWORD"
-   ```
-3. **Open the browser controller:**
-   Read the IP address shown in the top-right corner of the FM-1 screen (or press `SEL`) and open `http://<that-ip>` on your phone or computer.
+3. Unplug (or keep powered), wait a few seconds for **`AP 192.168.1.1`** to appear in the top-right of the FM-1 screen.
+4. On your phone/tablet/laptop, join the open Wi-Fi network **`FartMachineOne`** and open **`http://192.168.1.1`** in your browser.
 
 ## Licensing Note
 
-Fart Machine One is GPL-3.0-only, while JieLi's Wi-Fi binary libraries from `AC79_SDK` are Apache-2.0. You can build and flash this locally for personal use, but do not redistribute compiled `.fwsc` binaries combining GPL-3.0-only code with binary-only SDK libraries.
+Fart Machine One is GPL-3.0-only, while JieLi's Wi-Fi binary libraries from `AC79_SDK` are Apache-2.0. You can build and flash this for personal use, but do not redistribute compiled `.fwsc` binaries combining GPL-3.0-only code with binary-only SDK libraries.
