@@ -9,3 +9,6 @@ release-dist/
 .env
 .env.*
 !.env.example
+app/build/
+app/web/words/
+
